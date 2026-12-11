@@ -1,0 +1,52 @@
+# rustfmt configuration for mapi
+
+# Use 4 spaces for indentation
+indent_style = "Block"
+tab_spaces = 4
+
+# Maximum line width
+max_width = 100
+
+# Use vertical layout for function signatures when they exceed max_width
+fn_params_layout = "Vertical"
+
+# Format imports with one per line
+imports_granularity = "One"
+
+# Group imports by crate
+group_imports = "StdExternalCrate"
+
+# Format match arms with trailing commas
+match_arm_trailing_commas = "Always"
+
+# Format struct literals with trailing commas
+struct_lit_trailing_commas = "Always"
+
+# Format enum variants with trailing commas
+enum_trailing_commas = "Always"
+
+# Use small heuristic for formatting
+use_small_heuristics = "Max"
+
+# Format function arguments
+fn_args_layout = "Tall"
+
+# Format where clauses
+where_single_line = false
+
+# Format attributes
+attr_fn_like = "Preserve"
+
+# Format comments
+normalize_comments = true
+comment_width = 80
+
+# Don't reorder imports
+reorder_imports = false
+
+# Format macros
+format_macro_bodies = true
+format_macro_matchers = true
+
+# Edition
+edition = "2024"

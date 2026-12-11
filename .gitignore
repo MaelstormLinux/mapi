@@ -1,0 +1,32 @@
+# Cargo
+target/
+Cargo.lock
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.temp
+*.log
+
+# Build artifacts
+*.rlib
+*.dll
+*.so
+*.dylib
+*.exe
+
+# Coverage
+lcov.info
+coverage/
+
+# Cargo install
+~/.cargo/
