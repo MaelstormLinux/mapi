@@ -7,7 +7,6 @@ use crate::contracts::*;
 use crate::errors::{Error, Result};
 use crate::versioning::InterfaceVersion;
 use serde::{Deserialize, Serialize};
-use std::str::FromStr;
 
 /// Supported serialization formats.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
