@@ -276,7 +276,7 @@ pub fn serialize<T: Serialize>(value: &T, format: SerializationFormat, config: &
         SerializationFormat::Toml => {
             #[cfg(feature = "toml_fmt")]
             {
-                toml::to_vec(value).map_err(|e| Error::serialization_error(e.to_string()))
+                toml::to_string(value).map_err(|e| Error::serialization_error(e.to_string())).map(|s| s.into_bytes())
             }
             #[cfg(not(feature = "toml_fmt"))]
             {
@@ -325,7 +325,8 @@ pub fn deserialize<T: for<'de> Deserialize<'de>>(bytes: &[u8], format: Serializa
         SerializationFormat::Toml => {
             #[cfg(feature = "toml_fmt")]
             {
-                toml::from_slice(bytes).map_err(|e| Error::serialization_error(e.to_string()))
+                let s = std::str::from_utf8(bytes).map_err(|e| Error::serialization_error(e.to_string()))?;
+                toml::from_str(s).map_err(|e| Error::serialization_error(e.to_string()))
             }
             #[cfg(not(feature = "toml_fmt"))]
             {
