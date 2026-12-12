@@ -1,4 +1,4 @@
-//! Standardized error representations for Maemstorm utilities.
+    //! Standardized error representations for Maemstorm utilities.
 //!
 //! This module provides consistent error types with machine-readable codes
 //! and human-readable messages, without exposing sensitive information.
@@ -7,6 +7,7 @@ use crate::versioning::InterfaceVersion;
 use mcore::error::Error as McoreError;
 use serde::{Deserialize, Serialize};
 use std::fmt;
+use std::str::FromStr;
 use thiserror::Error;
 
 /// Machine-readable error codes.

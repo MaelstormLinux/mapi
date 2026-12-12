@@ -75,7 +75,7 @@ pub use contracts::{
     ObservationType, Relationship, RelationshipBuilder, RelationshipId, RelationshipType, Source,
     SourceBuilder, SourceId, SourceReliability, SourceType, Timestamp, TimestampRange,
 };
-pub use errors::{Error, ErrorCode, Result};
+pub use errors::{Error, ErrorCode, McoreError, Result, ValidationDetail};
 pub use interfaces::{
     Capability, CapabilitySet, OperationStatus, Request, RequestContext, RequestId, Response,
     ResponseMeta, Utility, UtilityId, UtilityInfo,

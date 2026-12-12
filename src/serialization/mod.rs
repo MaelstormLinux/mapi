@@ -426,6 +426,7 @@ pub fn deserialize_with_envelope<T: for<'de> Deserialize<'de>>(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::str::FromStr;
 
     #[test]
     fn test_serialization_format() {

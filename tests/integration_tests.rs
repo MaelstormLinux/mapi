@@ -2,12 +2,11 @@
 
 use mapi::{
     Capability, CapabilitySet, Entity, EntityBuilder, EntityId, EntityType, Error, ErrorCode,
-    InterfaceVersion, Observation, ObservationBuilder, ObservationId, ObservationType, Request,
+    InterfaceVersion, ObservationBuilder, ObservationType, Request,
     RequestContext, RequestId, Response, ResponseEnvelope, ResponseMeta, SerializationFormat,
-    SerializationRegistry, Source, SourceBuilder, SourceId, SourceType, Timestamp, Utility,
-    UtilityId, UtilityInfo,
+    SourceBuilder, SourceId, SourceType, Timestamp, Utility,
+    UtilityId,
 };
-use std::collections::HashMap;
 
 #[test]
 fn test_utility_interface() {
@@ -77,9 +76,6 @@ fn test_request_response_cycle() {
 
 #[test]
 fn test_serialization_roundtrip() {
-    let registry = SerializationRegistry::new();
-    registry.register(SerializationFormat::Json, Box::new(mapi::JsonSerializer::new()));
-
     let entity = EntityBuilder::default()
         .entity_type(EntityType::Domain)
         .name("example.org")
@@ -87,15 +83,15 @@ fn test_serialization_roundtrip() {
         .unwrap();
 
     // Test direct serialization
-    let bytes = registry.serialize(&entity, SerializationFormat::Json).unwrap();
-    let deserialized: Entity = registry.deserialize(&bytes, SerializationFormat::Json).unwrap();
+    let bytes = mapi::serialize(&entity, SerializationFormat::Json).unwrap();
+    let deserialized: Entity = mapi::deserialize(&bytes, SerializationFormat::Json).unwrap();
     assert_eq!(entity, deserialized);
 
     // Test envelope serialization
     let envelope = mapi::SerializationEnvelope::new(entity.clone(), SerializationFormat::Json);
-    let bytes = registry.serialize(&envelope, SerializationFormat::Json).unwrap();
+    let bytes = mapi::serialize(&envelope, SerializationFormat::Json).unwrap();
     let deserialized: mapi::SerializationEnvelope<Entity> =
-        registry.deserialize(&bytes, SerializationFormat::Json).unwrap();
+        mapi::deserialize(&bytes, SerializationFormat::Json).unwrap();
     assert_eq!(envelope.data, deserialized.data);
 }
 
@@ -195,7 +191,7 @@ fn test_observation_creation() {
         .observed_value(serde_json::json!({"ip": "192.0.2.1"}))
         .unwrap()
         .source_id(source_id)
-        .description(Some("Test observation".to_string()))
+        .description("Test observation")
         .build()
         .unwrap();
 
@@ -212,7 +208,7 @@ fn test_source_creation() {
         .name("Test Source")
         .url_str("https://example.org")
         .unwrap()
-        .description(Some("A test source".to_string()))
+        .description("A test source")
         .build()
         .unwrap();
 
@@ -310,26 +306,9 @@ fn test_mcore_error_conversion() {
 }
 
 #[test]
-fn test_registry_multiple_formats() {
-    let mut registry = SerializationRegistry::new();
-    registry.register(SerializationFormat::Json, Box::new(mapi::JsonSerializer::new()));
-
-    let value = serde_json::json!({"test": "value"});
-
-    // JSON should work
-    let bytes = registry.serialize(&value, SerializationFormat::Json).unwrap();
-    let deserialized: serde_json::Value = registry.deserialize(&bytes, SerializationFormat::Json).unwrap();
-    assert_eq!(value, deserialized);
-
-    // MessagePack should fail (not registered)
-    let result = registry.serialize(&value, SerializationFormat::MessagePack);
-    assert!(result.is_err());
-}
-
-#[test]
 fn test_envelope_compatibility_check() {
     let old_version = InterfaceVersion::parse("0.1.0").unwrap();
-    let current_version = InterfaceVersion::CURRENT;
+    let _current_version = InterfaceVersion::CURRENT;
 
     let mut envelope = mapi::SerializationEnvelope::new(
         serde_json::json!({"test": "value"}),
