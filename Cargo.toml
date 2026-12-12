@@ -36,7 +36,7 @@ doctest = true
 
 [dependencies]
 # Maemstorm Core - foundational shared library
-mcore = { path = "../mcore" }
+mcore = { path = "./mcore" }
 
 # Serialization
 serde = { version = "1.0", features = ["derive", "rc"] }
