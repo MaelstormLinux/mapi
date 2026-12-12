@@ -657,7 +657,7 @@ fn required_capability_ref(req: &Request) -> Option<Capability> {
         Request::ManageSource { .. } => Some(Capability::SourceManagement),
         Request::ManageInvestigation { .. } => None,
         Request::AnalyticalQuery { .. } => None,
-        Request::Custom { .. } => None,
+        Request::Custom { .. } => Some(Capability::Custom),
     }
 }
 

@@ -1,4 +1,4 @@
-    //! Standardized error representations for Maemstorm utilities.
+//! Standardized error representations for Maemstorm utilities.
 //!
 //! This module provides consistent error types with machine-readable codes
 //! and human-readable messages, without exposing sensitive information.

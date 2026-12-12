@@ -315,7 +315,7 @@ fn test_envelope_compatibility_check() {
 
     // Test with incompatible version
     envelope.interface_version = InterfaceVersion::parse("1.0.0").unwrap();
-    assert!(envelope.is_compatible());
+    assert!(!envelope.is_compatible());
 
     envelope.interface_version = InterfaceVersion::parse("2.0.0").unwrap();
     assert!(!envelope.is_compatible());
