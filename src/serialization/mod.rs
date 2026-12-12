@@ -256,7 +256,9 @@ pub fn serialize<T: Serialize>(value: &T, format: SerializationFormat, config: &
         SerializationFormat::Cbor => {
             #[cfg(feature = "cbor")]
             {
-                ciborium::ser::to_vec(value).map_err(|e| Error::serialization_error(e.to_string()))
+                let mut buf = Vec::new();
+                ciborium::ser::into_writer(value, &mut buf).map_err(|e| Error::serialization_error(e.to_string()))?;
+                Ok(buf)
             }
             #[cfg(not(feature = "cbor"))]
             {
@@ -305,7 +307,8 @@ pub fn deserialize<T: for<'de> Deserialize<'de>>(bytes: &[u8], format: Serializa
         SerializationFormat::Cbor => {
             #[cfg(feature = "cbor")]
             {
-                ciborium::de::from_reader(bytes).map_err(|e| Error::serialization_error(e.to_string()))
+                let cursor = std::io::Cursor::new(bytes);
+                ciborium::de::from_reader(cursor).map_err(|e| Error::serialization_error(e.to_string()))
             }
             #[cfg(not(feature = "cbor"))]
             {
