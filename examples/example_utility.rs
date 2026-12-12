@@ -5,9 +5,9 @@
 
 use mapi::{
     Capability, CapabilitySet, Entity, EntityId, EntityType, Error, ErrorCode, InterfaceVersion,
-    Observation, ObservationId, ObservationType, Request, RequestContext, RequestId, Response,
-    ResponseEnvelope, ResponseMeta, Result, SerializationFormat, SerializationRegistry, Source,
-    SourceId, SourceType, Timestamp, Utility, UtilityId, UtilityInfo,
+    Observation, ObservationType, Request, RequestContext, RequestId, Response,
+    ResponseEnvelope, ResponseMeta, Result, SerializationConfig, SerializationFormat, Source,
+    SourceType, Timestamp, Utility, UtilityId,
 };
 use serde_json::Value;
 use std::collections::HashMap;
@@ -53,13 +53,14 @@ impl ExampleUtility {
             return Err(Error::not_initialized("utility not initialized"));
         }
 
+        let capability = request.required_capability().unwrap_or(Capability::Custom);
         let start = std::time::Instant::now();
         let response = self.process_request(request)?;
         let processing_time = start.elapsed().as_millis() as u64;
 
         let meta = ResponseMeta::success(context.request_id)
             .with_processing_time(processing_time)
-            .with_capability(response.required_capability().unwrap_or(Capability::Custom))
+            .with_capability(capability)
             .with_responder(self.id);
 
         Ok(ResponseEnvelope::new(meta, response))
@@ -230,7 +231,7 @@ impl Utility for ExampleUtility {
     }
 
     fn capabilities(&self) -> CapabilitySet {
-        self.capabilities
+        self.capabilities.clone()
     }
 
     fn initialize(&mut self, _config: Option<&Value>) -> Result<()> {
@@ -313,14 +314,12 @@ fn main() -> Result<()> {
     println!("  Observations stored: {}", utility.observation_count());
 
     // Test serialization
-    let registry = SerializationRegistry::new();
-    registry.register(SerializationFormat::Json, Box::new(mapi::JsonSerializer::new()));
-
+    let config = mapi::SerializationConfig::default();
     let response = Response::Pong {
         server_time: Timestamp::now(),
     };
 
-    let bytes = registry.serialize(&response, SerializationFormat::Json)?;
+    let bytes = mapi::serialize(&response, SerializationFormat::Json, &config)?;
     println!("\nSerialized response ({} bytes):", bytes.len());
     println!("{}", String::from_utf8_lossy(&bytes));
 

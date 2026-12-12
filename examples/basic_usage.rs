@@ -3,12 +3,11 @@
 //! This example demonstrates the core interface types and their usage.
 
 use mapi::{
-    Capability, CapabilitySet, Entity, EntityBuilder, EntityId, EntityType, InterfaceVersion,
-    Observation, ObservationBuilder, ObservationId, ObservationType, Request, RequestContext,
-    RequestId, Response, ResponseEnvelope, ResponseMeta, SerializationFormat, Source,
-    SourceBuilder, SourceId, SourceType, Timestamp, Utility, UtilityId, UtilityInfo,
+    Capability, CapabilitySet, EntityBuilder, EntityId, EntityType, InterfaceVersion,
+    ObservationBuilder, ObservationId, ObservationType, Request, RequestContext,
+    RequestId, Response, ResponseEnvelope, SourceBuilder, SourceId, SourceType,
+    Utility, UtilityId,
 };
-use std::collections::HashMap;
 
 fn main() -> mapi::Result<()> {
     println!("=== mapi Basic Usage Example ===\n");
@@ -32,7 +31,7 @@ fn main() -> mapi::Result<()> {
     let entity = EntityBuilder::default()
         .entity_type(EntityType::Domain)
         .name("example.org")
-        .description(Some("Example domain".to_string()))
+        .description("Example domain".to_string())
         .source(source_id)
         .build()?;
     println!("   Created entity: {} ({})", entity.name, entity.id);
@@ -44,7 +43,7 @@ fn main() -> mapi::Result<()> {
         .subject_entity_id(entity.id)
         .observed_value(serde_json::json!({"ip": "192.0.2.1"}))?
         .source_id(source_id)
-        .description(Some("DNS resolution for example.org".to_string()))
+        .description("DNS resolution for example.org".to_string())
         .build()?;
     println!("   Created observation: {} on {}", observation.observation_type, observation.subject_entity_id);
 
@@ -54,7 +53,7 @@ fn main() -> mapi::Result<()> {
         .source_type(SourceType::Web)
         .name("Example Scanner")
         .url_str("https://scanner.example.org")?
-        .description(Some("A test scanner".to_string()))
+        .description("A test scanner".to_string())
         .build()?;
     println!("   Created source: {} ({})", source.name, source.id);
 
