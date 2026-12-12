@@ -116,6 +116,7 @@ debug = true
 
 [workspace]
 members = []
+exclude = ["mcore"]
 
 [badges]
 maintenance = { status = "actively-developed" }
