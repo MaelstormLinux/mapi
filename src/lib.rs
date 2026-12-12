@@ -78,7 +78,7 @@ pub use contracts::{
 pub use errors::{Error, ErrorCode, Result, ValidationDetail};
 pub use interfaces::{
     Capability, CapabilitySet, OperationStatus, Request, RequestContext, RequestId, Response,
-    ResponseMeta, Utility, UtilityId, UtilityInfo,
+    ResponseEnvelope, ResponseMeta, Utility, UtilityId, UtilityInfo,
 };
 pub use serialization::{SerializationFormat, SerializationConfig, JsonSerializer, serialize, deserialize, validate_schema, SerializationEnvelope, serialize_with_envelope, deserialize_with_envelope};
 pub use versioning::{InterfaceVersion, VersionCompatibility, VersionedInterface};

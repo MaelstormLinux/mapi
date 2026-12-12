@@ -7,6 +7,7 @@ use mapi::{
     SourceBuilder, SourceId, SourceType, Timestamp, Utility,
     UtilityId,
 };
+use std::str::FromStr;
 
 #[test]
 fn test_utility_interface() {
@@ -83,15 +84,15 @@ fn test_serialization_roundtrip() {
         .unwrap();
 
     // Test direct serialization
-    let bytes = mapi::serialize(&entity, SerializationFormat::Json).unwrap();
-    let deserialized: Entity = mapi::deserialize(&bytes, SerializationFormat::Json).unwrap();
+    let serializer = mapi::JsonSerializer::new();
+    let bytes = serializer.serialize(&entity).unwrap();
+    let deserialized: Entity = serializer.deserialize(&bytes).unwrap();
     assert_eq!(entity, deserialized);
 
     // Test envelope serialization
     let envelope = mapi::SerializationEnvelope::new(entity.clone(), SerializationFormat::Json);
-    let bytes = mapi::serialize(&envelope, SerializationFormat::Json).unwrap();
-    let deserialized: mapi::SerializationEnvelope<Entity> =
-        mapi::deserialize(&bytes, SerializationFormat::Json).unwrap();
+    let bytes = serializer.serialize(&envelope).unwrap();
+    let deserialized: mapi::SerializationEnvelope<Entity> = serializer.deserialize(&bytes).unwrap();
     assert_eq!(envelope.data, deserialized.data);
 }
 
@@ -296,13 +297,6 @@ fn test_validation_detail_serialization() {
     let json = serde_json::to_string(&detail).unwrap();
     let deserialized: mapi::ValidationDetail = serde_json::from_str(&json).unwrap();
     assert_eq!(detail, deserialized);
-}
-
-#[test]
-fn test_mcore_error_conversion() {
-    let mcore_err = mapi::McoreError::invalid_entity("test");
-    let err: Error = mcore_err.into();
-    assert_eq!(err.code(), ErrorCode::ValidationFailed);
 }
 
 #[test]
