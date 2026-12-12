@@ -207,6 +207,7 @@ impl fmt::Display for CapabilitySet {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::str::FromStr;
 
     #[test]
     fn test_capability_display() {

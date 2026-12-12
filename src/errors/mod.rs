@@ -583,6 +583,7 @@ impl From<McoreError> for Error {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::str::FromStr;
 
     #[test]
     fn test_error_code_display() {
