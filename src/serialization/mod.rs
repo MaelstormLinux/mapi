@@ -256,7 +256,7 @@ pub fn serialize<T: Serialize>(value: &T, format: SerializationFormat, config: &
         SerializationFormat::Cbor => {
             #[cfg(feature = "cbor")]
             {
-                ciborium::to_vec(value).map_err(|e| Error::serialization_error(e.to_string()))
+                ciborium::ser::to_vec(value).map_err(|e| Error::serialization_error(e.to_string()))
             }
             #[cfg(not(feature = "cbor"))]
             {
@@ -266,7 +266,7 @@ pub fn serialize<T: Serialize>(value: &T, format: SerializationFormat, config: &
         SerializationFormat::Yaml => {
             #[cfg(feature = "yaml")]
             {
-                serde_yaml::to_vec(value).map_err(|e| Error::serialization_error(e.to_string()))
+                serde_yaml::to_string(value).map_err(|e| Error::serialization_error(e.to_string())).map(|s| s.into_bytes())
             }
             #[cfg(not(feature = "yaml"))]
             {
@@ -276,7 +276,7 @@ pub fn serialize<T: Serialize>(value: &T, format: SerializationFormat, config: &
         SerializationFormat::Toml => {
             #[cfg(feature = "toml_fmt")]
             {
-                toml_edit::to_vec(value).map_err(|e| Error::serialization_error(e.to_string()))
+                toml::to_vec(value).map_err(|e| Error::serialization_error(e.to_string()))
             }
             #[cfg(not(feature = "toml_fmt"))]
             {
@@ -305,7 +305,7 @@ pub fn deserialize<T: for<'de> Deserialize<'de>>(bytes: &[u8], format: Serializa
         SerializationFormat::Cbor => {
             #[cfg(feature = "cbor")]
             {
-                ciborium::from_reader(bytes).map_err(|e| Error::serialization_error(e.to_string()))
+                ciborium::de::from_reader(bytes).map_err(|e| Error::serialization_error(e.to_string()))
             }
             #[cfg(not(feature = "cbor"))]
             {
@@ -325,7 +325,7 @@ pub fn deserialize<T: for<'de> Deserialize<'de>>(bytes: &[u8], format: Serializa
         SerializationFormat::Toml => {
             #[cfg(feature = "toml_fmt")]
             {
-                toml_edit::from_slice(bytes).map_err(|e| Error::serialization_error(e.to_string()))
+                toml::from_slice(bytes).map_err(|e| Error::serialization_error(e.to_string()))
             }
             #[cfg(not(feature = "toml_fmt"))]
             {
