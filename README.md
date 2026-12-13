@@ -265,5 +265,5 @@ Licensed under GPL-3.0-or-later. See [LICENSE](LICENSE) for details.
 
 ## Related Projects
 
-- [mcore](https://github.com/maelstorm/mcore) - Foundational shared library
-- [Maemstorm](https://github.com/maelstorm) - Main project repository
+- [mcore](https://github.com/MaelstormLinux/mcore) - Foundational shared library
+- [Maemstorm](https://github.com/MaelstormLinux) - Main project repository
