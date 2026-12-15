@@ -105,11 +105,6 @@ impl CapabilitySet {
         Self(HashSet::new())
     }
 
-    /// Create from an iterator of capabilities.
-    pub fn from_iter<I: IntoIterator<Item = Capability>>(iter: I) -> Self {
-        Self(iter.into_iter().collect())
-    }
-
     /// Check if a capability is present.
     pub fn contains(&self, capability: Capability) -> bool {
         self.0.contains(&capability)

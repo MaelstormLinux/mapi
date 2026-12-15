@@ -3,7 +3,7 @@
 //! This module provides serialization format definitions and functions
 //! for data exchange between utilities.
 
-use crate::contracts::*;
+use crate::contracts::{Identifier, SchemaVersion, Timestamp, Versioned};
 use crate::errors::{Error, Result};
 use crate::versioning::InterfaceVersion;
 use serde::{Deserialize, Serialize};
@@ -119,6 +119,7 @@ impl std::str::FromStr for SerializationFormat {
 
 /// Serialization configuration.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[allow(clippy::struct_excessive_bools)]
 pub struct SerializationConfig {
     /// Default format.
     #[serde(default = "default_format")]
@@ -162,10 +163,11 @@ impl Default for SerializationConfig {
 }
 
 /// Field naming strategy for serialization.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(rename_all = "snake_case")]
 pub enum FieldNamingStrategy {
     /// Use snake_case (default).
+    #[default]
     SnakeCase,
     /// Use camelCase.
     CamelCase,
@@ -175,12 +177,6 @@ pub enum FieldNamingStrategy {
     KebabCase,
     /// Preserve original field names.
     Preserve,
-}
-
-impl Default for FieldNamingStrategy {
-    fn default() -> Self {
-        Self::SnakeCase
-    }
 }
 
 /// JSON serializer.

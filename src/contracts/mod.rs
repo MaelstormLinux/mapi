@@ -70,7 +70,7 @@ mod tests {
 
     #[test]
     fn test_contract_version() {
-        assert!(!CONTRACT_VERSION.is_empty());
+        assert_ne!(CONTRACT_VERSION, "");
         assert!(is_supported_contract_version(CONTRACT_VERSION));
     }
 

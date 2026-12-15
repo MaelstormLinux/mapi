@@ -2,7 +2,12 @@
 //!
 //! Standardized request structures for communication between utilities.
 
-use crate::contracts::*;
+use crate::contracts::{
+    ConfidenceLevel, Entity, EntityId, EntityQuery, EntityType, EvidenceId, EvidenceOperation,
+    EvidenceReference, Identifier, ImportSource, InvestigationId, InvestigationOperation, Observation,
+    ObservationId, ObservationQuery, ObservationType, Relationship, RelationshipId, RelationshipType,
+    SchemaVersion, Source, SourceId, SourceOperation, Timestamp, TimestampRange,
+};
 use crate::interfaces::capability::Capability;
 use crate::serialization::SerializationFormat;
 use crate::versioning::InterfaceVersion;
@@ -548,7 +553,7 @@ impl Default for CorrelationParams {
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum EvidenceOperation {
     /// Create evidence reference.
-    Create(EvidenceReference),
+    Create(Box<EvidenceReference>),
     /// Get evidence by ID.
     Get { evidence_id: EvidenceId },
     /// Verify evidence integrity.
@@ -639,24 +644,24 @@ fn request_type_ref(req: &Request) -> String {
 /// Get the required capability for a request (standalone function).
 fn required_capability_ref(req: &Request) -> Option<Capability> {
     match req {
-        Request::Ping => None,
-        Request::ResolveEntity { .. } => Some(Capability::EntityResolution),
+        Request::Ping
+        | Request::ExportData { .. }
+        | Request::ImportData { .. }
+        | Request::ManageInvestigation { .. }
+        | Request::AnalyticalQuery { .. } => None,
+        Request::ResolveEntity { .. }
+        | Request::UpsertEntity { .. }
+        | Request::DeleteEntity { .. }
+        | Request::EnrichEntity { .. } => Some(Capability::EntityResolution),
         Request::QueryEntities { .. } => Some(Capability::EntityQuery),
-        Request::UpsertEntity { .. } => Some(Capability::EntityResolution),
-        Request::DeleteEntity { .. } => Some(Capability::EntityResolution),
         Request::IngestObservation { .. } => Some(Capability::ObservationIngest),
-        Request::SearchObservations { .. } => Some(Capability::ObservationSearch),
-        Request::UpsertRelationship { .. } => Some(Capability::RelationshipManagement),
-        Request::DeleteRelationship { .. } => Some(Capability::RelationshipManagement),
+        Request::SearchObservations { .. }
+        | Request::CorrelateObservations { .. } => Some(Capability::ObservationSearch),
+        Request::UpsertRelationship { .. }
+        | Request::DeleteRelationship { .. } => Some(Capability::RelationshipManagement),
         Request::TraverseGraph { .. } => Some(Capability::GraphTraversal),
-        Request::ExportData { .. } => None,
-        Request::ImportData { .. } => None,
-        Request::EnrichEntity { .. } => Some(Capability::EntityResolution),
-        Request::CorrelateObservations { .. } => Some(Capability::ObservationSearch),
         Request::ManageEvidence { .. } => Some(Capability::EvidenceManagement),
         Request::ManageSource { .. } => Some(Capability::SourceManagement),
-        Request::ManageInvestigation { .. } => None,
-        Request::AnalyticalQuery { .. } => None,
         Request::Custom { .. } => Some(Capability::Custom),
     }
 }

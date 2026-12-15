@@ -553,7 +553,7 @@ impl From<validator::ValidationErrors> for Error {
                     rule: e.code.to_string(),
                     expected: None,
                     actual: None,
-                    message: e.message.as_ref().map(|m| m.to_string()).unwrap_or_default(),
+                    message: e.message.as_ref().map_or_default(|m| m.to_string()),
                 })
             })
             .collect();

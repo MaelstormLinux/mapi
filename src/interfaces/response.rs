@@ -2,8 +2,14 @@
 //!
 //! Standardized response structures for communication between utilities.
 
-use crate::contracts::*;
+use crate::contracts::{
+    ConfidenceLevel, Entity, EntityId, EntityType, EvidenceId, EvidenceOperationResult,
+    EvidenceReference, Identifier, ImportSource, InvestigationId, InvestigationOperationResult,
+    InvestigationSummary, Observation, ObservationId, ObservationType, Relationship, RelationshipId,
+    RelationshipType, SchemaVersion, Source, SourceId, SourceOperationResult, Timestamp,
+};
 use crate::interfaces::capability::Capability;
+use crate::interfaces::request::RequestId;
 use crate::serialization::SerializationFormat;
 use crate::versioning::InterfaceVersion;
 use serde::{Deserialize, Serialize};
@@ -487,7 +493,7 @@ impl ResponseEnvelope {
     }
 
     /// Create an error response envelope.
-    pub fn error(request_id: crate::interfaces::request::RequestId, error: crate::Error) -> Self {
+    pub fn error(request_id: crate::interfaces::request::RequestId, error: &crate::Error) -> Self {
         let (code, message, details, retryable) = error.to_response_parts();
         Self::new(
             ResponseMeta::failure(request_id),
