@@ -19,7 +19,7 @@ Maemstorm is an open-source intelligence and Linux distribution project composed
 
 ## Architecture
 
-```
+```text
 mapi/
 +-- interfaces/          # Core interface definitions
 |   +-- utility.rs       # Utility identification & registration
