@@ -69,7 +69,7 @@ fn main() -> mapi::Result<()> {
 
     // 6. Request/Response
     println!("\n6. Request/Response:");
-    let context = RequestContext::new()
+    let _context = RequestContext::new()
         .with_capability(Capability::EntityResolution)
         .with_source(utility_id);
 

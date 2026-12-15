@@ -5,8 +5,8 @@
 
 use mapi::{
     Capability, CapabilitySet, Entity, EntityId, EntityType, Error, ErrorCode, InterfaceVersion,
-    Observation, ObservationType, Request, RequestContext, RequestId, Response,
-    ResponseEnvelope, ResponseMeta, Result, SerializationConfig, SerializationFormat, Source,
+    Observation, ObservationType, Request, RequestContext, Response,
+    ResponseEnvelope, ResponseMeta, Result, SerializationFormat, Source,
     SourceType, Timestamp, Utility, UtilityId,
 };
 use serde_json::Value;
