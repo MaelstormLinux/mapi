@@ -25,11 +25,11 @@ mapi/
 |   +-- utility.rs       # Utility identification & registration
 |   +-- request.rs       # Request types & context
 |   +-- response.rs      # Response types & metadata
-|   `-- capability.rs    # Capability discovery
+|   +-- capability.rs    # Capability discovery
 +-- contracts/           # Shared data contracts (re-exports mcore)
 +-- errors/              # Standardized error representations
 +-- versioning/          # Interface version management
-`-- serialization/       # Serialization formats & schema validation
++-- serialization/       # Serialization formats & schema validation
 ```
 
 ## Key Components

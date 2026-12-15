@@ -15,7 +15,8 @@
 //! # Example
 //!
 //! ```rust
-//! use mapi::{Utility, Request, Response, Capability, CapabilitySet, UtilityId, serde_json};
+//! use mapi::{Utility, Request, Response, Capability, CapabilitySet, UtilityId};
+//! use serde_json;
 //!
 //! // Define a utility that implements the standard interface
 //! struct MyUtility;
