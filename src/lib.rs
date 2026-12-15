@@ -87,7 +87,10 @@ pub use interfaces::{
     Capability, CapabilitySet, OperationStatus, Request, RequestContext, RequestId, Response,
     ResponseEnvelope, ResponseMeta, Utility, UtilityId, UtilityInfo,
 };
-pub use serialization::{SerializationFormat, SerializationConfig, JsonSerializer, serialize, deserialize, validate_schema, SerializationEnvelope, serialize_with_envelope, deserialize_with_envelope};
+pub use serialization::{
+    SerializationFormat, SerializationConfig, JsonSerializer, serialize, deserialize,
+    validate_schema, SerializationEnvelope, serialize_with_envelope, deserialize_with_envelope,
+};
 pub use versioning::{InterfaceVersion, VersionCompatibility, VersionedInterface};
 
 // Re-export commonly used mcore types

@@ -44,7 +44,10 @@ pub enum Capability {
 }
 
 impl fmt::Display for Capability {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+    fn fmt(
+        &self,
+        f: &mut fmt::Formatter<'_>,
+    ) -> fmt::Result {
         let s = match self {
             Capability::EntityResolution => "entity_resolution",
             Capability::ObservationIngest => "observation_ingest",
@@ -86,10 +89,7 @@ impl std::str::FromStr for Capability {
             "investigation_management" => Ok(Capability::InvestigationManagement),
             "analytical_query" => Ok(Capability::AnalyticalQuery),
             "custom" => Ok(Capability::Custom),
-            _ => Err(crate::Error::capability_not_available(format!(
-                "unknown capability: {}",
-                s
-            ))),
+            _ => Err(crate::Error::capability_not_available(format!("unknown capability: {}", s))),
         }
     }
 }
@@ -106,17 +106,26 @@ impl CapabilitySet {
     }
 
     /// Check if a capability is present.
-    pub fn contains(&self, capability: Capability) -> bool {
+    pub fn contains(
+        &self,
+        capability: Capability,
+    ) -> bool {
         self.0.contains(&capability)
     }
 
     /// Add a capability.
-    pub fn insert(&mut self, capability: Capability) -> bool {
+    pub fn insert(
+        &mut self,
+        capability: Capability,
+    ) -> bool {
         self.0.insert(capability)
     }
 
     /// Remove a capability.
-    pub fn remove(&mut self, capability: Capability) -> bool {
+    pub fn remove(
+        &mut self,
+        capability: Capability,
+    ) -> bool {
         self.0.remove(&capability)
     }
 
@@ -136,32 +145,50 @@ impl CapabilitySet {
     }
 
     /// Union with another capability set.
-    pub fn union(&self, other: &CapabilitySet) -> CapabilitySet {
+    pub fn union(
+        &self,
+        other: &CapabilitySet,
+    ) -> CapabilitySet {
         CapabilitySet(self.0.union(&other.0).copied().collect())
     }
 
     /// Intersection with another capability set.
-    pub fn intersection(&self, other: &CapabilitySet) -> CapabilitySet {
+    pub fn intersection(
+        &self,
+        other: &CapabilitySet,
+    ) -> CapabilitySet {
         CapabilitySet(self.0.intersection(&other.0).copied().collect())
     }
 
     /// Difference with another capability set.
-    pub fn difference(&self, other: &CapabilitySet) -> CapabilitySet {
+    pub fn difference(
+        &self,
+        other: &CapabilitySet,
+    ) -> CapabilitySet {
         CapabilitySet(self.0.difference(&other.0).copied().collect())
     }
 
     /// Check if this set is a subset of another.
-    pub fn is_subset(&self, other: &CapabilitySet) -> bool {
+    pub fn is_subset(
+        &self,
+        other: &CapabilitySet,
+    ) -> bool {
         self.0.is_subset(&other.0)
     }
 
     /// Check if this set is a superset of another.
-    pub fn is_superset(&self, other: &CapabilitySet) -> bool {
+    pub fn is_superset(
+        &self,
+        other: &CapabilitySet,
+    ) -> bool {
         self.0.is_superset(&other.0)
     }
 
     /// Check if this set has any overlap with another.
-    pub fn overlaps(&self, other: &CapabilitySet) -> bool {
+    pub fn overlaps(
+        &self,
+        other: &CapabilitySet,
+    ) -> bool {
         self.0.iter().any(|c| other.0.contains(c))
     }
 }
@@ -191,7 +218,10 @@ impl<'a> IntoIterator for &'a CapabilitySet {
 }
 
 impl fmt::Display for CapabilitySet {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+    fn fmt(
+        &self,
+        f: &mut fmt::Formatter<'_>,
+    ) -> fmt::Result {
         let mut caps: Vec<String> = self.0.iter().map(|c| c.to_string()).collect();
         caps.sort();
         write!(f, "[{}]", caps.join(", "))
@@ -235,14 +265,10 @@ mod tests {
 
     #[test]
     fn test_capability_set_operations() {
-        let set1 = CapabilitySet::from_iter([
-            Capability::EntityResolution,
-            Capability::ObservationIngest,
-        ]);
-        let set2 = CapabilitySet::from_iter([
-            Capability::ObservationIngest,
-            Capability::GraphTraversal,
-        ]);
+        let set1 =
+            CapabilitySet::from_iter([Capability::EntityResolution, Capability::ObservationIngest]);
+        let set2 =
+            CapabilitySet::from_iter([Capability::ObservationIngest, Capability::GraphTraversal]);
 
         let union = set1.union(&set2);
         assert_eq!(union.len(), 3);
@@ -259,10 +285,8 @@ mod tests {
     #[test]
     fn test_capability_set_subset() {
         let set1 = CapabilitySet::from_iter([Capability::EntityResolution]);
-        let set2 = CapabilitySet::from_iter([
-            Capability::EntityResolution,
-            Capability::ObservationIngest,
-        ]);
+        let set2 =
+            CapabilitySet::from_iter([Capability::EntityResolution, Capability::ObservationIngest]);
 
         assert!(set1.is_subset(&set2));
         assert!(set2.is_superset(&set1));

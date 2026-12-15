@@ -39,7 +39,10 @@ impl Default for UtilityId {
 }
 
 impl std::fmt::Display for UtilityId {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+    fn fmt(
+        &self,
+        f: &mut std::fmt::Formatter<'_>,
+    ) -> std::fmt::Result {
         write!(f, "{}", self.0)
     }
 }
@@ -100,19 +103,29 @@ impl UtilityInfo {
     }
 
     /// Set the capabilities.
-    pub fn with_capabilities(mut self, capabilities: CapabilitySet) -> Self {
+    pub fn with_capabilities(
+        mut self,
+        capabilities: CapabilitySet,
+    ) -> Self {
         self.capabilities = capabilities;
         self
     }
 
     /// Set the configuration schema.
-    pub fn with_config_schema(mut self, schema: serde_json::Value) -> Self {
+    pub fn with_config_schema(
+        mut self,
+        schema: serde_json::Value,
+    ) -> Self {
         self.config_schema = Some(schema);
         self
     }
 
     /// Add metadata.
-    pub fn with_metadata(mut self, key: impl Into<String>, value: serde_json::Value) -> Self {
+    pub fn with_metadata(
+        mut self,
+        key: impl Into<String>,
+        value: serde_json::Value,
+    ) -> Self {
         self.metadata.insert(key.into(), value);
         self
     }
@@ -169,15 +182,15 @@ pub trait Utility: Send + Sync {
             self.author(),
         )
         .with_capabilities(self.capabilities());
-        
+
         for (key, value) in self.metadata() {
             info = info.with_metadata(key, value);
         }
-        
+
         if let Some(schema) = self.config_schema() {
             info = info.with_config_schema(schema.clone());
         }
-        
+
         info
     }
 
@@ -185,7 +198,10 @@ pub trait Utility: Send + Sync {
     ///
     /// Called once when the utility is loaded. The configuration
     /// should conform to the schema returned by `config_schema()`.
-    fn initialize(&mut self, _config: Option<&serde_json::Value>) -> crate::Result<()> {
+    fn initialize(
+        &mut self,
+        _config: Option<&serde_json::Value>,
+    ) -> crate::Result<()> {
         Ok(())
     }
 
@@ -237,7 +253,10 @@ impl<T: Utility + ?Sized> Utility for Box<T> {
     fn info(&self) -> UtilityInfo {
         (**self).info()
     }
-    fn initialize(&mut self, config: Option<&serde_json::Value>) -> crate::Result<()> {
+    fn initialize(
+        &mut self,
+        config: Option<&serde_json::Value>,
+    ) -> crate::Result<()> {
         (**self).initialize(config)
     }
     fn shutdown(&mut self) -> crate::Result<()> {

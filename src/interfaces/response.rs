@@ -5,8 +5,9 @@
 use crate::contracts::{
     ConfidenceLevel, Entity, EntityId, EntityType, EvidenceId, EvidenceOperationResult,
     EvidenceReference, Identifier, ImportSource, InvestigationId, InvestigationOperationResult,
-    InvestigationSummary, Observation, ObservationId, ObservationType, Relationship, RelationshipId,
-    RelationshipType, SchemaVersion, Source, SourceId, SourceOperationResult, Timestamp,
+    InvestigationSummary, Observation, ObservationId, ObservationType, Relationship,
+    RelationshipId, RelationshipType, SchemaVersion, Source, SourceId, SourceOperationResult,
+    Timestamp,
 };
 use crate::interfaces::capability::Capability;
 use crate::interfaces::request::RequestId;
@@ -39,7 +40,10 @@ pub enum OperationStatus {
 }
 
 impl std::fmt::Display for OperationStatus {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+    fn fmt(
+        &self,
+        f: &mut std::fmt::Formatter<'_>,
+    ) -> std::fmt::Result {
         let s = match self {
             OperationStatus::Success => "success",
             OperationStatus::Failure => "failure",
@@ -83,7 +87,10 @@ pub struct ResponseMeta {
 
 impl ResponseMeta {
     /// Create a new response metadata.
-    pub fn new(request_id: crate::interfaces::request::RequestId, status: OperationStatus) -> Self {
+    pub fn new(
+        request_id: crate::interfaces::request::RequestId,
+        status: OperationStatus,
+    ) -> Self {
         Self {
             response_id: Uuid::now_v7(),
             request_id,
@@ -108,25 +115,38 @@ impl ResponseMeta {
     }
 
     /// Set the processing time.
-    pub fn with_processing_time(mut self, ms: u64) -> Self {
+    pub fn with_processing_time(
+        mut self,
+        ms: u64,
+    ) -> Self {
         self.processing_time_ms = ms;
         self
     }
 
     /// Set the capability that handled the request.
-    pub fn with_capability(mut self, capability: Capability) -> Self {
+    pub fn with_capability(
+        mut self,
+        capability: Capability,
+    ) -> Self {
         self.handled_by_capability = Some(capability);
         self
     }
 
     /// Set the responder utility ID.
-    pub fn with_responder(mut self, utility_id: crate::interfaces::utility::UtilityId) -> Self {
+    pub fn with_responder(
+        mut self,
+        utility_id: crate::interfaces::utility::UtilityId,
+    ) -> Self {
         self.responder_utility_id = Some(utility_id);
         self
     }
 
     /// Add metadata.
-    pub fn with_metadata(mut self, key: impl Into<String>, value: serde_json::Value) -> Self {
+    pub fn with_metadata(
+        mut self,
+        key: impl Into<String>,
+        value: serde_json::Value,
+    ) -> Self {
         self.metadata.insert(key.into(), value);
         self
     }
@@ -363,11 +383,7 @@ pub enum EvidenceOperationResult {
     /// Verification result.
     Verified { evidence_id: EvidenceId, valid: bool },
     /// Evidence list.
-    List {
-        evidence: Vec<EvidenceReference>,
-        total_count: usize,
-        has_more: bool,
-    },
+    List { evidence: Vec<EvidenceReference>, total_count: usize, has_more: bool },
     /// Evidence deleted.
     Deleted { evidence_id: EvidenceId },
 }
@@ -383,11 +399,7 @@ pub enum SourceOperationResult {
     /// Source updated.
     Updated(Source),
     /// Source list.
-    List {
-        sources: Vec<Source>,
-        total_count: usize,
-        has_more: bool,
-    },
+    List { sources: Vec<Source>, total_count: usize, has_more: bool },
     /// Source deleted.
     Deleted { source_id: SourceId },
 }
@@ -403,11 +415,7 @@ pub enum InvestigationOperationResult {
     /// Investigation updated.
     Updated { investigation_id: InvestigationId },
     /// Investigation list.
-    List {
-        investigations: Vec<InvestigationSummary>,
-        total_count: usize,
-        has_more: bool,
-    },
+    List { investigations: Vec<InvestigationSummary>, total_count: usize, has_more: bool },
     /// Investigation deleted.
     Deleted { investigation_id: InvestigationId },
     /// Entity added to investigation.
@@ -483,26 +491,30 @@ pub struct ResponseEnvelope {
 
 impl ResponseEnvelope {
     /// Create a new response envelope.
-    pub fn new(meta: ResponseMeta, payload: Response) -> Self {
+    pub fn new(
+        meta: ResponseMeta,
+        payload: Response,
+    ) -> Self {
         Self { meta, payload }
     }
 
     /// Create a success response envelope.
-    pub fn success(request_id: crate::interfaces::request::RequestId, payload: Response) -> Self {
+    pub fn success(
+        request_id: crate::interfaces::request::RequestId,
+        payload: Response,
+    ) -> Self {
         Self::new(ResponseMeta::success(request_id), payload)
     }
 
     /// Create an error response envelope.
-    pub fn error(request_id: crate::interfaces::request::RequestId, error: &crate::Error) -> Self {
+    pub fn error(
+        request_id: crate::interfaces::request::RequestId,
+        error: &crate::Error,
+    ) -> Self {
         let (code, message, details, retryable) = error.to_response_parts();
         Self::new(
             ResponseMeta::failure(request_id),
-            Response::Error {
-                code,
-                message,
-                details,
-                retryable,
-            },
+            Response::Error { code, message, details, retryable },
         )
     }
 
@@ -540,11 +552,7 @@ mod tests {
         let resp = Response::Pong { server_time: Timestamp::now() };
         assert_eq!(resp.response_type(), "pong");
 
-        let resp = Response::Entities {
-            entities: vec![],
-            total_count: None,
-            has_more: false,
-        };
+        let resp = Response::Entities { entities: vec![], total_count: None, has_more: false };
         assert_eq!(resp.response_type(), "entities");
     }
 
@@ -565,7 +573,8 @@ mod tests {
     #[test]
     fn test_response_envelope() {
         let req_id = crate::interfaces::request::RequestId::new();
-        let envelope = ResponseEnvelope::success(req_id, Response::Pong { server_time: Timestamp::now() });
+        let envelope =
+            ResponseEnvelope::success(req_id, Response::Pong { server_time: Timestamp::now() });
         assert!(envelope.is_success());
         assert_eq!(envelope.payload.response_type(), "pong");
     }

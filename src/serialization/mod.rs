@@ -93,7 +93,10 @@ impl SerializationFormat {
 }
 
 impl std::fmt::Display for SerializationFormat {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+    fn fmt(
+        &self,
+        f: &mut std::fmt::Formatter<'_>,
+    ) -> std::fmt::Result {
         write!(f, "{}", self.name())
     }
 }
@@ -109,10 +112,7 @@ impl std::str::FromStr for SerializationFormat {
             "cbor" => Ok(SerializationFormat::Cbor),
             "yaml" | "yml" => Ok(SerializationFormat::Yaml),
             "toml" => Ok(SerializationFormat::Toml),
-            _ => Err(Error::serialization_error(format!(
-                "unknown serialization format: {}",
-                s
-            ))),
+            _ => Err(Error::serialization_error(format!("unknown serialization format: {}", s))),
         }
     }
 }
@@ -187,9 +187,7 @@ pub struct JsonSerializer {
 impl JsonSerializer {
     /// Create a new JSON serializer with default config.
     pub fn new() -> Self {
-        Self {
-            config: SerializationConfig::default(),
-        }
+        Self { config: SerializationConfig::default() }
     }
 
     /// Create a new JSON serializer with custom config.
@@ -198,7 +196,10 @@ impl JsonSerializer {
     }
 
     /// Serialize a value to JSON bytes.
-    pub fn serialize<T: Serialize>(&self, value: &T) -> Result<Vec<u8>> {
+    pub fn serialize<T: Serialize>(
+        &self,
+        value: &T,
+    ) -> Result<Vec<u8>> {
         if self.config.pretty_print {
             serde_json::to_vec_pretty(value).map_err(|e| Error::serialization_error(e.to_string()))
         } else {
@@ -207,7 +208,10 @@ impl JsonSerializer {
     }
 
     /// Deserialize JSON bytes to a value.
-    pub fn deserialize<T: for<'de> Deserialize<'de>>(&self, bytes: &[u8]) -> Result<T> {
+    pub fn deserialize<T: for<'de> Deserialize<'de>>(
+        &self,
+        bytes: &[u8],
+    ) -> Result<T> {
         serde_json::from_slice(bytes).map_err(|e| Error::serialization_error(e.to_string()))
     }
 
@@ -224,18 +228,24 @@ impl Default for JsonSerializer {
 }
 
 /// Serialize a value to bytes using the specified format.
-pub fn serialize<T: Serialize>(value: &T, format: SerializationFormat, config: &SerializationConfig) -> Result<Vec<u8>> {
+pub fn serialize<T: Serialize>(
+    value: &T,
+    format: SerializationFormat,
+    config: &SerializationConfig,
+) -> Result<Vec<u8>> {
     match format {
         SerializationFormat::Json => {
             if config.pretty_print {
-                serde_json::to_vec_pretty(value).map_err(|e| Error::serialization_error(e.to_string()))
+                serde_json::to_vec_pretty(value)
+                    .map_err(|e| Error::serialization_error(e.to_string()))
             } else {
                 serde_json::to_vec(value).map_err(|e| Error::serialization_error(e.to_string()))
             }
         }
         SerializationFormat::JsonLines => {
             // For JSON Lines, serialize as JSON and add newline
-            let mut bytes = serde_json::to_vec(value).map_err(|e| Error::serialization_error(e.to_string()))?;
+            let mut bytes =
+                serde_json::to_vec(value).map_err(|e| Error::serialization_error(e.to_string()))?;
             bytes.push(b'\n');
             Ok(bytes)
         }
@@ -246,14 +256,17 @@ pub fn serialize<T: Serialize>(value: &T, format: SerializationFormat, config: &
             }
             #[cfg(not(feature = "msgpack"))]
             {
-                Err(Error::serialization_error("MessagePack support not enabled. Enable 'msgpack' feature."))
+                Err(Error::serialization_error(
+                    "MessagePack support not enabled. Enable 'msgpack' feature.",
+                ))
             }
         }
         SerializationFormat::Cbor => {
             #[cfg(feature = "cbor")]
             {
                 let mut buf = Vec::new();
-                ciborium::ser::into_writer(value, &mut buf).map_err(|e| Error::serialization_error(e.to_string()))?;
+                ciborium::ser::into_writer(value, &mut buf)
+                    .map_err(|e| Error::serialization_error(e.to_string()))?;
                 Ok(buf)
             }
             #[cfg(not(feature = "cbor"))]
@@ -264,7 +277,9 @@ pub fn serialize<T: Serialize>(value: &T, format: SerializationFormat, config: &
         SerializationFormat::Yaml => {
             #[cfg(feature = "yaml")]
             {
-                serde_yaml::to_string(value).map_err(|e| Error::serialization_error(e.to_string())).map(|s| s.into_bytes())
+                serde_yaml::to_string(value)
+                    .map_err(|e| Error::serialization_error(e.to_string()))
+                    .map(|s| s.into_bytes())
             }
             #[cfg(not(feature = "yaml"))]
             {
@@ -274,18 +289,25 @@ pub fn serialize<T: Serialize>(value: &T, format: SerializationFormat, config: &
         SerializationFormat::Toml => {
             #[cfg(feature = "toml_fmt")]
             {
-                toml::to_string(value).map_err(|e| Error::serialization_error(e.to_string())).map(|s| s.into_bytes())
+                toml::to_string(value)
+                    .map_err(|e| Error::serialization_error(e.to_string()))
+                    .map(|s| s.into_bytes())
             }
             #[cfg(not(feature = "toml_fmt"))]
             {
-                Err(Error::serialization_error("TOML support not enabled. Enable 'toml_fmt' feature."))
+                Err(Error::serialization_error(
+                    "TOML support not enabled. Enable 'toml_fmt' feature.",
+                ))
             }
         }
     }
 }
 
 /// Deserialize bytes to a value using the specified format.
-pub fn deserialize<T: for<'de> Deserialize<'de>>(bytes: &[u8], format: SerializationFormat) -> Result<T> {
+pub fn deserialize<T: for<'de> Deserialize<'de>>(
+    bytes: &[u8],
+    format: SerializationFormat,
+) -> Result<T> {
     match format {
         SerializationFormat::Json | SerializationFormat::JsonLines => {
             serde_json::from_slice(bytes).map_err(|e| Error::serialization_error(e.to_string()))
@@ -297,14 +319,17 @@ pub fn deserialize<T: for<'de> Deserialize<'de>>(bytes: &[u8], format: Serializa
             }
             #[cfg(not(feature = "msgpack"))]
             {
-                Err(Error::serialization_error("MessagePack support not enabled. Enable 'msgpack' feature."))
+                Err(Error::serialization_error(
+                    "MessagePack support not enabled. Enable 'msgpack' feature.",
+                ))
             }
         }
         SerializationFormat::Cbor => {
             #[cfg(feature = "cbor")]
             {
                 let cursor = std::io::Cursor::new(bytes);
-                ciborium::de::from_reader(cursor).map_err(|e| Error::serialization_error(e.to_string()))
+                ciborium::de::from_reader(cursor)
+                    .map_err(|e| Error::serialization_error(e.to_string()))
             }
             #[cfg(not(feature = "cbor"))]
             {
@@ -324,19 +349,25 @@ pub fn deserialize<T: for<'de> Deserialize<'de>>(bytes: &[u8], format: Serializa
         SerializationFormat::Toml => {
             #[cfg(feature = "toml_fmt")]
             {
-                let s = std::str::from_utf8(bytes).map_err(|e| Error::serialization_error(e.to_string()))?;
+                let s = std::str::from_utf8(bytes)
+                    .map_err(|e| Error::serialization_error(e.to_string()))?;
                 toml::from_str(s).map_err(|e| Error::serialization_error(e.to_string()))
             }
             #[cfg(not(feature = "toml_fmt"))]
             {
-                Err(Error::serialization_error("TOML support not enabled. Enable 'toml_fmt' feature."))
+                Err(Error::serialization_error(
+                    "TOML support not enabled. Enable 'toml_fmt' feature.",
+                ))
             }
         }
     }
 }
 
 /// Validate a value against a JSON schema.
-pub fn validate_schema(value: &serde_json::Value, schema: &serde_json::Value) -> Result<()> {
+pub fn validate_schema(
+    value: &serde_json::Value,
+    schema: &serde_json::Value,
+) -> Result<()> {
     let validator = jsonschema::Validator::new(schema)
         .map_err(|e| Error::schema_validation_error(format!("invalid schema: {}", e)))?;
 
@@ -365,7 +396,10 @@ pub struct SerializationEnvelope<T> {
 
 impl<T> SerializationEnvelope<T> {
     /// Create a new envelope.
-    pub fn new(data: T, format: SerializationFormat) -> Self {
+    pub fn new(
+        data: T,
+        format: SerializationFormat,
+    ) -> Self {
         Self {
             schema_version: SchemaVersion::CURRENT,
             interface_version: InterfaceVersion::CURRENT,
@@ -438,14 +472,8 @@ mod tests {
 
     #[test]
     fn test_serialization_format_from_str() {
-        assert_eq!(
-            SerializationFormat::from_str("json").unwrap(),
-            SerializationFormat::Json
-        );
-        assert_eq!(
-            SerializationFormat::from_str("jsonl").unwrap(),
-            SerializationFormat::JsonLines
-        );
+        assert_eq!(SerializationFormat::from_str("json").unwrap(), SerializationFormat::Json);
+        assert_eq!(SerializationFormat::from_str("jsonl").unwrap(), SerializationFormat::JsonLines);
         assert_eq!(
             SerializationFormat::from_str("msgpack").unwrap(),
             SerializationFormat::MessagePack
@@ -478,7 +506,8 @@ mod tests {
         let value = serde_json::json!({"test": "value"});
 
         let bytes = serialize(&value, SerializationFormat::Json, &config).unwrap();
-        let deserialized: serde_json::Value = deserialize(&bytes, SerializationFormat::Json).unwrap();
+        let deserialized: serde_json::Value =
+            deserialize(&bytes, SerializationFormat::Json).unwrap();
         assert_eq!(value, deserialized);
     }
 

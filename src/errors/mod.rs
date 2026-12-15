@@ -56,7 +56,10 @@ pub enum ErrorCode {
 }
 
 impl fmt::Display for ErrorCode {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+    fn fmt(
+        &self,
+        f: &mut fmt::Formatter<'_>,
+    ) -> fmt::Result {
         let s = match self {
             ErrorCode::InvalidRequest => "invalid_request",
             ErrorCode::UnsupportedOperation => "unsupported_operation",
@@ -299,39 +302,30 @@ pub struct ValidationDetail {
 impl Error {
     /// Create an invalid request error.
     pub fn invalid_request(message: impl Into<String>) -> Self {
-        Self::InvalidRequest {
-            message: message.into(),
-        }
+        Self::InvalidRequest { message: message.into() }
     }
 
     /// Create an unsupported operation error.
     pub fn unsupported_operation(operation: impl Into<String>) -> Self {
-        Self::UnsupportedOperation {
-            operation: operation.into(),
-        }
+        Self::UnsupportedOperation { operation: operation.into() }
     }
 
     /// Create a not found error.
-    pub fn not_found(resource_type: impl Into<String>, resource_id: impl Into<String>) -> Self {
-        Self::NotFound {
-            resource_type: resource_type.into(),
-            resource_id: resource_id.into(),
-        }
+    pub fn not_found(
+        resource_type: impl Into<String>,
+        resource_id: impl Into<String>,
+    ) -> Self {
+        Self::NotFound { resource_type: resource_type.into(), resource_id: resource_id.into() }
     }
 
     /// Create a permission denied error.
     pub fn permission_denied(message: impl Into<String>) -> Self {
-        Self::PermissionDenied {
-            message: message.into(),
-        }
+        Self::PermissionDenied { message: message.into() }
     }
 
     /// Create a validation failed error.
     pub fn validation_failed(message: impl Into<String>) -> Self {
-        Self::ValidationFailed {
-            message: message.into(),
-            details: Vec::new(),
-        }
+        Self::ValidationFailed { message: message.into(), details: Vec::new() }
     }
 
     /// Create a validation failed error with details.
@@ -339,21 +333,19 @@ impl Error {
         message: impl Into<String>,
         details: Vec<ValidationDetail>,
     ) -> Self {
-        Self::ValidationFailed {
-            message: message.into(),
-            details,
-        }
+        Self::ValidationFailed { message: message.into(), details }
     }
 
     /// Create an internal error.
     pub fn internal_error(message: impl Into<String>) -> Self {
-        Self::InternalError {
-            message: message.into(),
-        }
+        Self::InternalError { message: message.into() }
     }
 
     /// Create a version incompatible error.
-    pub fn version_incompatible(expected: impl Into<String>, actual: impl Into<String>) -> Self {
+    pub fn version_incompatible(
+        expected: impl Into<String>,
+        actual: impl Into<String>,
+    ) -> Self {
         Self::VersionIncompatible {
             expected: expected.into(),
             actual: actual.into(),
@@ -376,39 +368,30 @@ impl Error {
 
     /// Create a capability not available error.
     pub fn capability_not_available(capability: impl Into<String>) -> Self {
-        Self::CapabilityNotAvailable {
-            capability: capability.into(),
-        }
+        Self::CapabilityNotAvailable { capability: capability.into() }
     }
 
     /// Create a not initialized error.
     pub fn not_initialized(message: impl Into<String>) -> Self {
-        Self::NotInitialized {
-            message: message.into(),
-        }
+        Self::NotInitialized { message: message.into() }
     }
 
     /// Create a shutting down error.
     pub fn shutting_down(message: impl Into<String>) -> Self {
-        Self::ShuttingDown {
-            message: message.into(),
-        }
+        Self::ShuttingDown { message: message.into() }
     }
 
     /// Create a timeout error.
-    pub fn timeout(message: impl Into<String>, timeout_ms: u64) -> Self {
-        Self::Timeout {
-            message: message.into(),
-            timeout_ms,
-        }
+    pub fn timeout(
+        message: impl Into<String>,
+        timeout_ms: u64,
+    ) -> Self {
+        Self::Timeout { message: message.into(), timeout_ms }
     }
 
     /// Create a resource exhausted error.
     pub fn resource_exhausted(resource: impl Into<String>) -> Self {
-        Self::ResourceExhausted {
-            resource: resource.into(),
-            retry_after_ms: None,
-        }
+        Self::ResourceExhausted { resource: resource.into(), retry_after_ms: None }
     }
 
     /// Create a resource exhausted error with retry info.
@@ -416,69 +399,53 @@ impl Error {
         resource: impl Into<String>,
         retry_after_ms: u64,
     ) -> Self {
-        Self::ResourceExhausted {
-            resource: resource.into(),
-            retry_after_ms: Some(retry_after_ms),
-        }
+        Self::ResourceExhausted { resource: resource.into(), retry_after_ms: Some(retry_after_ms) }
     }
 
     /// Create a conflict error.
     pub fn conflict(message: impl Into<String>) -> Self {
-        Self::Conflict {
-            message: message.into(),
-            resource_id: None,
-        }
+        Self::Conflict { message: message.into(), resource_id: None }
     }
 
     /// Create a conflict error with resource ID.
-    pub fn conflict_with_id(message: impl Into<String>, resource_id: impl Into<String>) -> Self {
-        Self::Conflict {
-            message: message.into(),
-            resource_id: Some(resource_id.into()),
-        }
+    pub fn conflict_with_id(
+        message: impl Into<String>,
+        resource_id: impl Into<String>,
+    ) -> Self {
+        Self::Conflict { message: message.into(), resource_id: Some(resource_id.into()) }
     }
 
     /// Create a precondition failed error.
     pub fn precondition_failed(message: impl Into<String>) -> Self {
-        Self::PreconditionFailed {
-            message: message.into(),
-        }
+        Self::PreconditionFailed { message: message.into() }
     }
 
     /// Create an integrity failure error.
-    pub fn integrity_failure(expected: impl Into<String>, actual: impl Into<String>) -> Self {
-        Self::IntegrityFailure {
-            expected: expected.into(),
-            actual: actual.into(),
-        }
+    pub fn integrity_failure(
+        expected: impl Into<String>,
+        actual: impl Into<String>,
+    ) -> Self {
+        Self::IntegrityFailure { expected: expected.into(), actual: actual.into() }
     }
 
     /// Create a serialization error.
     pub fn serialization_error(message: impl Into<String>) -> Self {
-        Self::SerializationError {
-            message: message.into(),
-        }
+        Self::SerializationError { message: message.into() }
     }
 
     /// Create a schema validation error.
     pub fn schema_validation_error(message: impl Into<String>) -> Self {
-        Self::SchemaValidationError {
-            message: message.into(),
-        }
+        Self::SchemaValidationError { message: message.into() }
     }
 
     /// Create a dependency unavailable error.
     pub fn dependency_unavailable(dependency: impl Into<String>) -> Self {
-        Self::DependencyUnavailable {
-            dependency: dependency.into(),
-        }
+        Self::DependencyUnavailable { dependency: dependency.into() }
     }
 
     /// Create a configuration error.
     pub fn configuration_error(message: impl Into<String>) -> Self {
-        Self::ConfigurationError {
-            message: message.into(),
-        }
+        Self::ConfigurationError { message: message.into() }
     }
 
     /// Create a generic error.
@@ -593,14 +560,8 @@ mod tests {
 
     #[test]
     fn test_error_code_from_str() {
-        assert_eq!(
-            ErrorCode::from_str("invalid_request").unwrap(),
-            ErrorCode::InvalidRequest
-        );
-        assert_eq!(
-            ErrorCode::from_str("not_found").unwrap(),
-            ErrorCode::NotFound
-        );
+        assert_eq!(ErrorCode::from_str("invalid_request").unwrap(), ErrorCode::InvalidRequest);
+        assert_eq!(ErrorCode::from_str("not_found").unwrap(), ErrorCode::NotFound);
         assert!(ErrorCode::from_str("unknown_code").is_err());
     }
 

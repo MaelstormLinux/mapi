@@ -2,10 +2,9 @@
 
 use mapi::{
     Capability, CapabilitySet, Entity, EntityBuilder, EntityId, EntityType, Error, ErrorCode,
-    InterfaceVersion, ObservationBuilder, ObservationType, Request,
-    RequestContext, RequestId, Response, ResponseEnvelope, ResponseMeta, SerializationFormat,
-    SourceBuilder, SourceId, SourceType, Timestamp, Utility,
-    UtilityId,
+    InterfaceVersion, ObservationBuilder, ObservationType, Request, RequestContext, RequestId,
+    Response, ResponseEnvelope, ResponseMeta, SerializationFormat, SourceBuilder, SourceId,
+    SourceType, Timestamp, Utility, UtilityId,
 };
 use std::str::FromStr;
 
@@ -44,28 +43,19 @@ fn test_utility_interface() {
 
 #[test]
 fn test_request_response_cycle() {
-    let entity = EntityBuilder::default()
-        .entity_type(EntityType::Domain)
-        .name("test.com")
-        .build()
-        .unwrap();
+    let entity =
+        EntityBuilder::default().entity_type(EntityType::Domain).name("test.com").build().unwrap();
 
     let context = RequestContext::new()
         .with_capability(Capability::EntityResolution)
         .with_source(UtilityId::new());
 
-    let request = Request::ResolveEntity {
-        entity: entity.clone(),
-        hints: None,
-    };
+    let request = Request::ResolveEntity { entity: entity.clone(), hints: None };
 
     assert_eq!(request.request_type(), "resolve_entity");
     assert_eq!(request.required_capability(), Some(Capability::EntityResolution));
 
-    let response = Response::EntityResolved {
-        entity: entity.clone(),
-        created: true,
-    };
+    let response = Response::EntityResolved { entity: entity.clone(), created: true };
 
     assert_eq!(response.response_type(), "entity_resolved");
     assert!(response.is_success());
@@ -136,14 +126,10 @@ fn test_error_handling() {
 
 #[test]
 fn test_capability_set_operations() {
-    let set1 = CapabilitySet::from_iter([
-        Capability::EntityResolution,
-        Capability::ObservationIngest,
-    ]);
-    let set2 = CapabilitySet::from_iter([
-        Capability::ObservationIngest,
-        Capability::GraphTraversal,
-    ]);
+    let set1 =
+        CapabilitySet::from_iter([Capability::EntityResolution, Capability::ObservationIngest]);
+    let set2 =
+        CapabilitySet::from_iter([Capability::ObservationIngest, Capability::GraphTraversal]);
 
     let union = set1.union(&set2);
     assert_eq!(union.len(), 3);
@@ -323,11 +309,8 @@ fn test_envelope_compatibility_check() {
 
 #[test]
 fn test_request_types() {
-    let entity = EntityBuilder::default()
-        .entity_type(EntityType::Domain)
-        .name("test.com")
-        .build()
-        .unwrap();
+    let entity =
+        EntityBuilder::default().entity_type(EntityType::Domain).name("test.com").build().unwrap();
 
     let requests = vec![
         Request::Ping,
@@ -345,16 +328,17 @@ fn test_request_types() {
 
 #[test]
 fn test_response_types() {
-    let entity = EntityBuilder::default()
-        .entity_type(EntityType::Domain)
-        .name("test.com")
-        .build()
-        .unwrap();
+    let entity =
+        EntityBuilder::default().entity_type(EntityType::Domain).name("test.com").build().unwrap();
 
     let responses = vec![
         Response::Pong { server_time: Timestamp::now() },
         Response::EntityResolved { entity: entity.clone(), created: true },
-        Response::Entities { entities: vec![entity.clone()], total_count: Some(1), has_more: false },
+        Response::Entities {
+            entities: vec![entity.clone()],
+            total_count: Some(1),
+            has_more: false,
+        },
         Response::EntityUpserted { entity: entity.clone(), created: true },
         Response::EntityDeleted { entity_id: entity.id },
     ];

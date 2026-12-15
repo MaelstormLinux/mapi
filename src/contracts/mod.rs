@@ -76,11 +76,8 @@ mod tests {
 
     #[test]
     fn test_entity_creation() {
-        let entity = Entity::builder()
-            .entity_type(EntityType::Domain)
-            .name("example.org")
-            .build()
-            .unwrap();
+        let entity =
+            Entity::builder().entity_type(EntityType::Domain).name("example.org").build().unwrap();
         assert_eq!(entity.entity_type(), EntityType::Domain);
         assert_eq!(entity.name(), "example.org");
     }

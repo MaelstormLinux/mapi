@@ -4,9 +4,9 @@
 
 use crate::contracts::{
     ConfidenceLevel, Entity, EntityId, EntityQuery, EntityType, EvidenceId, EvidenceOperation,
-    EvidenceReference, Identifier, ImportSource, InvestigationId, InvestigationOperation, Observation,
-    ObservationId, ObservationQuery, ObservationType, Relationship, RelationshipId, RelationshipType,
-    SchemaVersion, Source, SourceId, SourceOperation, Timestamp, TimestampRange,
+    EvidenceReference, Identifier, ImportSource, InvestigationId, InvestigationOperation,
+    Observation, ObservationId, ObservationQuery, ObservationType, Relationship, RelationshipId,
+    RelationshipType, SchemaVersion, Source, SourceId, SourceOperation, Timestamp, TimestampRange,
 };
 use crate::interfaces::capability::Capability;
 use crate::serialization::SerializationFormat;
@@ -44,7 +44,10 @@ impl Default for RequestId {
 }
 
 impl std::fmt::Display for RequestId {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+    fn fmt(
+        &self,
+        f: &mut std::fmt::Formatter<'_>,
+    ) -> std::fmt::Result {
         write!(f, "{}", self.0)
     }
 }
@@ -108,43 +111,65 @@ impl RequestContext {
     }
 
     /// Set the source utility ID.
-    pub fn with_source(mut self, source: crate::interfaces::utility::UtilityId) -> Self {
+    pub fn with_source(
+        mut self,
+        source: crate::interfaces::utility::UtilityId,
+    ) -> Self {
         self.source_utility_id = Some(source);
         self
     }
 
     /// Set the target utility ID.
-    pub fn with_target(mut self, target: crate::interfaces::utility::UtilityId) -> Self {
+    pub fn with_target(
+        mut self,
+        target: crate::interfaces::utility::UtilityId,
+    ) -> Self {
         self.target_utility_id = Some(target);
         self
     }
 
     /// Set the required capability.
-    pub fn with_capability(mut self, capability: Capability) -> Self {
+    pub fn with_capability(
+        mut self,
+        capability: Capability,
+    ) -> Self {
         self.required_capability = Some(capability);
         self
     }
 
     /// Set the timeout.
-    pub fn with_timeout(mut self, timeout_ms: u64) -> Self {
+    pub fn with_timeout(
+        mut self,
+        timeout_ms: u64,
+    ) -> Self {
         self.timeout_ms = timeout_ms;
         self
     }
 
     /// Set the priority.
-    pub fn with_priority(mut self, priority: u8) -> Self {
+    pub fn with_priority(
+        mut self,
+        priority: u8,
+    ) -> Self {
         self.priority = priority;
         self
     }
 
     /// Set the correlation ID.
-    pub fn with_correlation_id(mut self, correlation_id: impl Into<String>) -> Self {
+    pub fn with_correlation_id(
+        mut self,
+        correlation_id: impl Into<String>,
+    ) -> Self {
         self.correlation_id = Some(correlation_id.into());
         self
     }
 
     /// Add metadata.
-    pub fn with_metadata(mut self, key: impl Into<String>, value: serde_json::Value) -> Self {
+    pub fn with_metadata(
+        mut self,
+        key: impl Into<String>,
+        value: serde_json::Value,
+    ) -> Self {
         self.metadata.insert(key.into(), value);
         self
     }
@@ -508,11 +533,7 @@ fn default_max_enrichments() -> usize {
 
 impl Default for EnrichmentParams {
     fn default() -> Self {
-        Self {
-            sources: Vec::new(),
-            max_enrichments: default_max_enrichments(),
-            overwrite: false,
-        }
+        Self { sources: Vec::new(), max_enrichments: default_max_enrichments(), overwrite: false }
     }
 }
 
@@ -655,10 +676,12 @@ fn required_capability_ref(req: &Request) -> Option<Capability> {
         | Request::EnrichEntity { .. } => Some(Capability::EntityResolution),
         Request::QueryEntities { .. } => Some(Capability::EntityQuery),
         Request::IngestObservation { .. } => Some(Capability::ObservationIngest),
-        Request::SearchObservations { .. }
-        | Request::CorrelateObservations { .. } => Some(Capability::ObservationSearch),
-        Request::UpsertRelationship { .. }
-        | Request::DeleteRelationship { .. } => Some(Capability::RelationshipManagement),
+        Request::SearchObservations { .. } | Request::CorrelateObservations { .. } => {
+            Some(Capability::ObservationSearch)
+        }
+        Request::UpsertRelationship { .. } | Request::DeleteRelationship { .. } => {
+            Some(Capability::RelationshipManagement)
+        }
         Request::TraverseGraph { .. } => Some(Capability::GraphTraversal),
         Request::ManageEvidence { .. } => Some(Capability::EvidenceManagement),
         Request::ManageSource { .. } => Some(Capability::SourceManagement),

@@ -22,26 +22,18 @@ pub struct InterfaceVersion {
 
 impl InterfaceVersion {
     /// Current interface version for mapi.
-    pub const CURRENT: InterfaceVersion = InterfaceVersion {
-        major: 0,
-        minor: 1,
-        patch: 0,
-    };
+    pub const CURRENT: InterfaceVersion = InterfaceVersion { major: 0, minor: 1, patch: 0 };
 
     /// Minimum supported interface version.
-    pub const MIN_SUPPORTED: InterfaceVersion = InterfaceVersion {
-        major: 0,
-        minor: 1,
-        patch: 0,
-    };
+    pub const MIN_SUPPORTED: InterfaceVersion = InterfaceVersion { major: 0, minor: 1, patch: 0 };
 
     /// Create a new interface version.
-    pub const fn new(major: u64, minor: u64, patch: u64) -> Self {
-        Self {
-            major,
-            minor,
-            patch,
-        }
+    pub const fn new(
+        major: u64,
+        minor: u64,
+        patch: u64,
+    ) -> Self {
+        Self { major, minor, patch }
     }
 
     /// Parse a version from a string.
@@ -81,20 +73,29 @@ impl InterfaceVersion {
     }
 
     /// Check if this version is compatible with another (same major version).
-    pub const fn is_compatible_with(&self, other: &InterfaceVersion) -> bool {
+    pub const fn is_compatible_with(
+        &self,
+        other: &InterfaceVersion,
+    ) -> bool {
         self.major == other.major
     }
 
     /// Check if this is a breaking change from another version.
-    pub const fn is_breaking_change_from(&self, other: &InterfaceVersion) -> bool {
+    pub const fn is_breaking_change_from(
+        &self,
+        other: &InterfaceVersion,
+    ) -> bool {
         self.major != other.major
     }
 
     /// Check if this version satisfies a requirement.
-    pub fn satisfies(&self, req: &str) -> Result<bool> {
+    pub fn satisfies(
+        &self,
+        req: &str,
+    ) -> Result<bool> {
         let version = semver::Version::new(self.major, self.minor, self.patch);
-        let version_req =
-            semver::VersionReq::from_str(req).map_err(|e| Error::schema_validation_error(e.to_string()))?;
+        let version_req = semver::VersionReq::from_str(req)
+            .map_err(|e| Error::schema_validation_error(e.to_string()))?;
         Ok(version_req.matches(&version))
     }
 
@@ -131,7 +132,10 @@ impl Default for InterfaceVersion {
 }
 
 impl fmt::Display for InterfaceVersion {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+    fn fmt(
+        &self,
+        f: &mut fmt::Formatter<'_>,
+    ) -> fmt::Result {
         write!(f, "{}.{}.{}", self.major, self.minor, self.patch)
     }
 }
@@ -175,14 +179,14 @@ pub struct VersionCompatibility {
 
 impl VersionCompatibility {
     /// Check compatibility between two versions.
-    pub fn check(version: InterfaceVersion, expected_version: InterfaceVersion) -> Self {
+    pub fn check(
+        version: InterfaceVersion,
+        expected_version: InterfaceVersion,
+    ) -> Self {
         let compatible = version.is_compatible_with(&expected_version);
         let migration_required = !compatible;
         let breaking_changes = if version.is_breaking_change_from(&expected_version) {
-            vec![format!(
-                "Major version change from {} to {}",
-                version, expected_version
-            )]
+            vec![format!("Major version change from {} to {}", version, expected_version)]
         } else {
             vec![]
         };
@@ -219,12 +223,18 @@ pub trait VersionedInterface {
     }
 
     /// Check if this implementation is compatible with a given version.
-    fn is_compatible_with(&self, version: InterfaceVersion) -> bool {
+    fn is_compatible_with(
+        &self,
+        version: InterfaceVersion,
+    ) -> bool {
         Self::INTERFACE_VERSION.is_compatible_with(&version)
     }
 
     /// Get compatibility information with a given version.
-    fn compatibility_with(&self, version: InterfaceVersion) -> VersionCompatibility {
+    fn compatibility_with(
+        &self,
+        version: InterfaceVersion,
+    ) -> VersionCompatibility {
         VersionCompatibility::check(Self::INTERFACE_VERSION, version)
     }
 }
@@ -246,7 +256,10 @@ impl InterfaceVersionRegistry {
     }
 
     /// Add a supported version.
-    pub fn add_supported(mut self, version: InterfaceVersion) -> Self {
+    pub fn add_supported(
+        mut self,
+        version: InterfaceVersion,
+    ) -> Self {
         if !self.supported_versions.contains(&version) {
             self.supported_versions.push(version);
             self.supported_versions.sort();
@@ -255,7 +268,10 @@ impl InterfaceVersionRegistry {
     }
 
     /// Add a deprecated version.
-    pub fn add_deprecated(mut self, version: InterfaceVersion) -> Self {
+    pub fn add_deprecated(
+        mut self,
+        version: InterfaceVersion,
+    ) -> Self {
         if !self.deprecated_versions.contains(&version) {
             self.deprecated_versions.push(version);
             self.deprecated_versions.sort();
@@ -264,12 +280,18 @@ impl InterfaceVersionRegistry {
     }
 
     /// Check if a version is supported.
-    pub fn is_supported(&self, version: &InterfaceVersion) -> bool {
+    pub fn is_supported(
+        &self,
+        version: &InterfaceVersion,
+    ) -> bool {
         self.supported_versions.contains(version)
     }
 
     /// Check if a version is deprecated.
-    pub fn is_deprecated(&self, version: &InterfaceVersion) -> bool {
+    pub fn is_deprecated(
+        &self,
+        version: &InterfaceVersion,
+    ) -> bool {
         self.deprecated_versions.contains(version)
     }
 
@@ -294,10 +316,11 @@ impl InterfaceVersionRegistry {
     }
 
     /// Check if a version is compatible with any supported version.
-    pub fn is_compatible(&self, version: &InterfaceVersion) -> bool {
-        self.supported_versions
-            .iter()
-            .any(|v| v.is_compatible_with(version))
+    pub fn is_compatible(
+        &self,
+        version: &InterfaceVersion,
+    ) -> bool {
+        self.supported_versions.iter().any(|v| v.is_compatible_with(version))
     }
 }
 

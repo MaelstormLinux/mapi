@@ -4,9 +4,8 @@
 
 use mapi::{
     Capability, CapabilitySet, EntityBuilder, EntityId, EntityType, InterfaceVersion,
-    ObservationBuilder, ObservationId, ObservationType, Request, RequestContext,
-    RequestId, Response, ResponseEnvelope, SourceBuilder, SourceId, SourceType,
-    Utility, UtilityId,
+    ObservationBuilder, ObservationId, ObservationType, Request, RequestContext, RequestId,
+    Response, ResponseEnvelope, SourceBuilder, SourceId, SourceType, Utility, UtilityId,
 };
 
 fn main() -> mapi::Result<()> {
@@ -45,7 +44,10 @@ fn main() -> mapi::Result<()> {
         .source_id(source_id)
         .description("DNS resolution for example.org".to_string())
         .build()?;
-    println!("   Created observation: {} on {}", observation.observation_type, observation.subject_entity_id);
+    println!(
+        "   Created observation: {} on {}",
+        observation.observation_type, observation.subject_entity_id
+    );
 
     // 4. Create sources
     println!("\n4. Sources:");
@@ -69,21 +71,14 @@ fn main() -> mapi::Result<()> {
 
     // 6. Request/Response
     println!("\n6. Request/Response:");
-    let _context = RequestContext::new()
-        .with_capability(Capability::EntityResolution)
-        .with_source(utility_id);
+    let _context =
+        RequestContext::new().with_capability(Capability::EntityResolution).with_source(utility_id);
 
-    let request = Request::ResolveEntity {
-        entity: entity.clone(),
-        hints: None,
-    };
+    let request = Request::ResolveEntity { entity: entity.clone(), hints: None };
     println!("   Request type: {}", request.request_type());
     println!("   Required capability: {:?}", request.required_capability());
 
-    let response = Response::EntityResolved {
-        entity: entity.clone(),
-        created: true,
-    };
+    let response = Response::EntityResolved { entity: entity.clone(), created: true };
     println!("   Response type: {}", response.response_type());
     println!("   Is success: {}", response.is_success());
 
@@ -97,7 +92,10 @@ fn main() -> mapi::Result<()> {
     println!("\n8. Versioning:");
     let version = InterfaceVersion::CURRENT;
     println!("   Current interface version: {}", version);
-    println!("   Compatible with 0.1.0: {}", version.is_compatible_with(&InterfaceVersion::parse("0.1.0")?));
+    println!(
+        "   Compatible with 0.1.0: {}",
+        version.is_compatible_with(&InterfaceVersion::parse("0.1.0")?)
+    );
 
     // 9. Serialization
     println!("\n9. Serialization:");
@@ -109,10 +107,18 @@ fn main() -> mapi::Result<()> {
     println!("\n10. Utility Info:");
     struct TestUtility;
     impl Utility for TestUtility {
-        fn name(&self) -> &str { "test-utility" }
-        fn version(&self) -> &str { "1.0.0" }
-        fn description(&self) -> &str { "A test utility" }
-        fn author(&self) -> &str { "Test Author" }
+        fn name(&self) -> &str {
+            "test-utility"
+        }
+        fn version(&self) -> &str {
+            "1.0.0"
+        }
+        fn description(&self) -> &str {
+            "A test utility"
+        }
+        fn author(&self) -> &str {
+            "Test Author"
+        }
         fn capabilities(&self) -> CapabilitySet {
             CapabilitySet::from_iter([Capability::EntityResolution])
         }

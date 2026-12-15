@@ -5,9 +5,8 @@
 
 use mapi::{
     Capability, CapabilitySet, Entity, EntityId, EntityType, Error, ErrorCode, InterfaceVersion,
-    Observation, ObservationType, Request, RequestContext, Response,
-    ResponseEnvelope, ResponseMeta, Result, SerializationFormat, Source,
-    SourceType, Timestamp, Utility, UtilityId,
+    Observation, ObservationType, Request, RequestContext, Response, ResponseEnvelope,
+    ResponseMeta, Result, SerializationFormat, Source, SourceType, Timestamp, Utility, UtilityId,
 };
 use serde_json::Value;
 use std::collections::HashMap;
@@ -34,7 +33,8 @@ impl ExampleUtility {
             id: UtilityId::new(),
             name: "example-utility".to_string(),
             version: "0.1.0".to_string(),
-            description: "An example Maemstorm utility demonstrating the mapi interface".to_string(),
+            description: "An example Maemstorm utility demonstrating the mapi interface"
+                .to_string(),
             author: "Maemstorm Contributors".to_string(),
             capabilities: CapabilitySet::from_iter([
                 Capability::EntityResolution,
@@ -48,7 +48,11 @@ impl ExampleUtility {
     }
 
     /// Handle a request and return a response envelope.
-    pub fn handle_request(&mut self, request: Request, context: RequestContext) -> Result<ResponseEnvelope> {
+    pub fn handle_request(
+        &mut self,
+        request: Request,
+        context: RequestContext,
+    ) -> Result<ResponseEnvelope> {
         if !self.initialized {
             return Err(Error::not_initialized("utility not initialized"));
         }
@@ -67,18 +71,16 @@ impl ExampleUtility {
     }
 
     /// Process a request and return a response.
-    fn process_request(&mut self, request: Request) -> Result<Response> {
+    fn process_request(
+        &mut self,
+        request: Request,
+    ) -> Result<Response> {
         match request {
-            Request::Ping => Ok(Response::Pong {
-                server_time: Timestamp::now(),
-            }),
+            Request::Ping => Ok(Response::Pong { server_time: Timestamp::now() }),
 
             Request::ResolveEntity { entity, hints: _ } => {
                 let mut entities = self.entities.lock().unwrap();
-                let resolved = entities
-                    .entry(entity.id)
-                    .or_insert(entity.clone())
-                    .clone();
+                let resolved = entities.entry(entity.id).or_insert(entity.clone()).clone();
                 Ok(Response::EntityResolved {
                     entity: resolved,
                     created: !entities.contains_key(&entity.id),
@@ -107,11 +109,8 @@ impl ExampleUtility {
 
                 let total = results.len();
                 results.sort_by(|a, b| a.name.cmp(&b.name));
-                let paginated: Vec<Entity> = results
-                    .into_iter()
-                    .skip(query.offset)
-                    .take(query.limit)
-                    .collect();
+                let paginated: Vec<Entity> =
+                    results.into_iter().skip(query.offset).take(query.limit).collect();
 
                 Ok(Response::Entities {
                     entities: paginated,
@@ -166,11 +165,8 @@ impl ExampleUtility {
 
                 let total = results.len();
                 results.sort_by(|a, b| b.collected_at.cmp(&a.collected_at));
-                let paginated: Vec<Observation> = results
-                    .into_iter()
-                    .skip(query.offset)
-                    .take(query.limit)
-                    .collect();
+                let paginated: Vec<Observation> =
+                    results.into_iter().skip(query.offset).take(query.limit).collect();
 
                 Ok(Response::Observations {
                     observations: paginated,
@@ -234,7 +230,10 @@ impl Utility for ExampleUtility {
         self.capabilities.clone()
     }
 
-    fn initialize(&mut self, _config: Option<&Value>) -> Result<()> {
+    fn initialize(
+        &mut self,
+        _config: Option<&Value>,
+    ) -> Result<()> {
         self.initialized = true;
         Ok(())
     }
@@ -266,16 +265,10 @@ fn main() -> Result<()> {
         .with_source(utility.id());
 
     // Create a test entity
-    let entity = Entity::builder()
-        .entity_type(EntityType::Domain)
-        .name("example.org")
-        .build()?;
+    let entity = Entity::builder().entity_type(EntityType::Domain).name("example.org").build()?;
 
     // Create a resolve entity request
-    let request = Request::ResolveEntity {
-        entity: entity.clone(),
-        hints: None,
-    };
+    let request = Request::ResolveEntity { entity: entity.clone(), hints: None };
 
     // Handle the request
     let envelope = utility.handle_request(request, context)?;
@@ -290,10 +283,7 @@ fn main() -> Result<()> {
     }
 
     // Test observation ingestion
-    let source = Source::builder()
-        .source_type(SourceType::Tool)
-        .name("test-scanner")
-        .build()?;
+    let source = Source::builder().source_type(SourceType::Tool).name("test-scanner").build()?;
 
     let observation = Observation::builder()
         .observation_type(ObservationType::DnsResolution)
@@ -315,9 +305,7 @@ fn main() -> Result<()> {
 
     // Test serialization
     let config = mapi::SerializationConfig::default();
-    let response = Response::Pong {
-        server_time: Timestamp::now(),
-    };
+    let response = Response::Pong { server_time: Timestamp::now() };
 
     let bytes = mapi::serialize(&response, SerializationFormat::Json, &config)?;
     println!("\nSerialized response ({} bytes):", bytes.len());
