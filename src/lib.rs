@@ -15,7 +15,7 @@
 //! # Example
 //!
 //! ```rust
-//! use mapi::{Utility, Request, Response, Capability, CapabilitySet};
+//! use mapi::{Utility, Request, Response, Capability, CapabilitySet, UtilityId, serde_json};
 //!
 //! // Define a utility that implements the standard interface
 //! struct MyUtility;
@@ -23,11 +23,17 @@
 //! impl Utility for MyUtility {
 //!     fn name(&self) -> &str { "my-utility" }
 //!     fn version(&self) -> &str { "0.1.0" }
+//!     fn description(&self) -> &str { "My utility description" }
+//!     fn author(&self) -> &str { "My Name" }
 //!     fn capabilities(&self) -> CapabilitySet {
 //!         CapabilitySet::from_iter([
 //!             Capability::EntityResolution,
 //!             Capability::ObservationIngest,
 //!         ])
+//!     }
+//!     fn initialize(&mut self, config: Option<&serde_json::Value>) -> mapi::Result<()> {
+//!         // Setup logic
+//!         Ok(())
 //!     }
 //! }
 //! ```

@@ -21,15 +21,15 @@ Maemstorm is an open-source intelligence and Linux distribution project composed
 
 ```
 mapi/
-├── interfaces/          # Core interface definitions
-│   ├── utility.rs       # Utility identification & registration
-│   ├── request.rs       # Request types & context
-│   ├── response.rs      # Response types & metadata
-│   └── capability.rs    # Capability discovery
-├── contracts/           # Shared data contracts (re-exports mcore)
-├── errors/              # Standardized error representations
-├── versioning/          # Interface version management
-└── serialization/       # Serialization formats & schema validation
++-- interfaces/          # Core interface definitions
+|   +-- utility.rs       # Utility identification & registration
+|   +-- request.rs       # Request types & context
+|   +-- response.rs      # Response types & metadata
+|   `-- capability.rs    # Capability discovery
++-- contracts/           # Shared data contracts (re-exports mcore)
++-- errors/              # Standardized error representations
++-- versioning/          # Interface version management
+`-- serialization/       # Serialization formats & schema validation
 ```
 
 ## Key Components
@@ -66,18 +66,32 @@ impl Utility for MyUtility {
 Utilities communicate using standardized requests and responses:
 
 ```rust
-use mapi::{Request, Response, RequestContext, RequestId, ResponseEnvelope};
+use mapi::{Request, Response, RequestContext, RequestId, ResponseEnvelope, UtilityId, Capability};
 
-let context = RequestContext::new()
-    .with_capability(Capability::EntityResolution)
-    .with_source(utility_id);
+fn main() -> mapi::Result<()> {
+    let utility_id = UtilityId::new();
+    let entity = mapi::Entity::builder()
+        .entity_type(mapi::EntityType::Domain)
+        .name("example.org")
+        .build()?;
 
-let request = Request::ResolveEntity {
-    entity: entity.clone(),
-    hints: None,
-};
+    let context = RequestContext::new()
+        .with_capability(Capability::EntityResolution)
+        .with_source(utility_id);
 
-let envelope = utility.handle_request(request, context)?;
+    let request = Request::ResolveEntity {
+        entity: entity.clone(),
+        hints: None,
+    };
+
+    // In a real utility, you'd call utility.handle_request(request, context)?;
+    let _envelope = ResponseEnvelope::success(RequestId::new(), Response::EntityResolved {
+        entity,
+        created: true,
+    });
+    
+    Ok(())
+}
 ```
 
 ### 3. Data Contracts (from `mcore`)
@@ -99,20 +113,26 @@ Utilities declare capabilities for dynamic discovery:
 ```rust
 use mapi::{Capability, CapabilitySet};
 
-let caps = CapabilitySet::from_iter([
-    Capability::EntityResolution,
-    Capability::ObservationIngest,
-    Capability::GraphTraversal,
-]);
+fn main() {
+    let caps = CapabilitySet::from_iter([
+        Capability::EntityResolution,
+        Capability::ObservationIngest,
+        Capability::GraphTraversal,
+    ]);
 
-// Check capabilities
-if caps.contains(Capability::EntityResolution) {
-    // Utility can resolve entities
+    // Check capabilities
+    if caps.contains(Capability::EntityResolution) {
+        // Utility can resolve entities
+    }
+
+    // Set operations
+    let other_caps = CapabilitySet::from_iter([
+        Capability::EntityQuery,
+        Capability::ObservationSearch,
+    ]);
+    let combined = caps.union(&other_caps);
+    let common = caps.intersection(&other_caps);
 }
-
-// Set operations
-let combined = caps.union(&other_caps);
-let common = caps.intersection(&other_caps);
 ```
 
 ### 5. Versioning
@@ -122,14 +142,18 @@ Interface versions use semantic versioning with compatibility checks:
 ```rust
 use mapi::{InterfaceVersion, VersionCompatibility};
 
-let v1 = InterfaceVersion::parse("1.0.0")?;
-let v2 = InterfaceVersion::parse("1.2.3")?;
+fn main() -> mapi::Result<()> {
+    let v1 = InterfaceVersion::parse("1.0.0")?;
+    let v2 = InterfaceVersion::parse("1.2.3")?;
 
-// Check compatibility (same major version = compatible)
-assert!(v1.is_compatible_with(&v2));
+    // Check compatibility (same major version = compatible)
+    assert!(v1.is_compatible_with(&v2));
 
-// Detailed compatibility info
-let compat = VersionCompatibility::check(v1, v2);
+    // Detailed compatibility info
+    let compat = VersionCompatibility::check(v1, v2);
+    println!("Compatible: {}", compat.is_compatible());
+    Ok(())
+}
 ```
 
 ### 6. Error Handling
@@ -139,18 +163,22 @@ Standardized errors with machine-readable codes:
 ```rust
 use mapi::{Error, ErrorCode, Result};
 
-fn my_function() -> Result<()> {
-    if !condition {
-        return Err(Error::validation_failed("invalid input"));
+fn my_function(input: &str) -> Result<()> {
+    if input.is_empty() {
+        return Err(Error::validation_failed("input cannot be empty"));
     }
     Ok(())
 }
 
-// Errors have codes for programmatic handling
-match err.code() {
-    ErrorCode::NotFound => { /* handle not found */ }
-    ErrorCode::ValidationFailed => { /* handle validation */ }
-    _ => { /* handle generically */ }
+fn main() {
+    let err = my_function("").unwrap_err();
+    
+    // Errors have codes for programmatic handling
+    match err.code() {
+        ErrorCode::NotFound => { /* handle not found */ }
+        ErrorCode::ValidationFailed => { /* handle validation */ }
+        _ => { /* handle generically */ }
+    }
 }
 ```
 
@@ -159,16 +187,20 @@ match err.code() {
 Multiple formats with schema validation:
 
 ```rust
-use mapi::{SerializationRegistry, SerializationFormat, JsonSerializer};
+use mapi::{SerializationFormat, JsonSerializer, serialize, deserialize};
 
-let mut registry = SerializationRegistry::new();
-registry.register(SerializationFormat::Json, Box::new(JsonSerializer::new()));
+let serializer = JsonSerializer::new();
+let entity = mapi::Entity::builder()
+    .entity_type(mapi::EntityType::Domain)
+    .name("example.org")
+    .build()
+    .unwrap();
 
-// Serialize with envelope (includes version metadata)
-let bytes = mapi::serialize_with_envelope(&entity, SerializationFormat::Json, &registry)?;
+// Serialize
+let bytes = serializer.serialize(&entity).unwrap();
 
-// Deserialize with version checking
-let entity: Entity = mapi::deserialize_with_envelope(&bytes, SerializationFormat::Json, &registry)?;
+// Deserialize
+let entity: mapi::Entity = serializer.deserialize(&bytes).unwrap();
 ```
 
 ## Quick Start
